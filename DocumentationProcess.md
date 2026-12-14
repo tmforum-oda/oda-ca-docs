@@ -31,6 +31,8 @@ The pages aren't kept in the `doc` folder. When Sphinx starts, [`doc/conf.py`](h
 3. The tutorial and guide folders of this repository go into `doc/docs`, under their published names.
 4. The hand-written navigation files in `doc/overlay` are copied on top. Today this is only the Troubleshooting guide's landing page, which replaces its `README.md`.
 
+A link from a Canvas page to a file or folder that isn't published, such as `AGENTS.md` or a YAML file, points to it in oda-canvas on GitHub.
+
 `doc/canvas`, `doc/docs` and `doc/_build` are generated, so don't edit or commit them.
 
 The [Docs workflow](https://github.com/tmforum-oda/oda-ca-docs/blob/main/.github/workflows/documentation.yaml) builds the site and publishes it to the `gh-pages` branch. It runs on every push to `main`, every night, and on request. So a change merged into oda-canvas is published without a commit to this repository, by the next morning at the latest.

@@ -213,6 +213,53 @@ def _decode_image_paths(app, doctree):
             image["uri"] = unquote(uri)
 
 
+# -- Link to oda-canvas files that are not published ---------------------------
+
+from sphinx import addnodes
+from sphinx.transforms.post_transforms import SphinxPostTransform
+
+ODA_CANVAS_GITHUB = "https://github.com/tmforum-oda/oda-canvas"
+
+
+class LinkUnpublishedCanvasFiles(SphinxPostTransform):
+    """Point links from Canvas pages to files and folders that the site doesn't
+    publish (AGENTS.md, .github, YAML files, folders) at oda-canvas on GitHub.
+    Links from the oda-canvas root ("/source/...") go there too, because MyST
+    can't resolve them. Otherwise these render as dead links such as "#AGENTS.md"."""
+
+    default_priority = 8  # before MyST resolves links (9)
+
+    def run(self, **kwargs):
+        for node in list(self.document.findall(addnodes.pending_xref)):
+            docname = node.get("refdoc", "")
+            if node.get("reftype") != "myst" or not docname.startswith("canvas/"):
+                continue
+            target, _, anchor = node["reftarget"].partition("#")
+            if not target or "://" in target:
+                continue
+            if target.startswith("/"):
+                rel = os.path.normpath(target[1:])
+            else:
+                rel = os.path.normpath(os.path.join(os.path.dirname(docname[len("canvas/"):]), target))
+            if rel.startswith(".."):
+                continue
+            if not target.startswith("/") and os.path.isfile(os.path.join(DOC_DIR, "canvas", rel)):
+                continue  # a published page or image: MyST resolves it
+            source = os.path.join(ODA_CANVAS, rel)
+            if os.path.isfile(source):
+                kind = "blob"
+            elif os.path.isdir(source):
+                kind = "tree"
+            else:
+                continue
+            url = f"{ODA_CANVAS_GITHUB}/{kind}/main/{rel.replace(os.sep, '/')}"
+            if anchor:
+                url += "#" + anchor
+            reference = nodes.reference("", "", internal=False, refuri=url)
+            reference += node.children
+            node.replace_self(reference)
+
+
 # -- Nest each README's sub-pages under it in the navigation ------------------
 
 import re
@@ -308,3 +355,4 @@ def setup(app):
     # Priority below the default (500) so this runs before the image collector.
     app.connect("doctree-read", _decode_image_paths, priority=400)
     app.connect("source-read", _nest_sub_pages)
+    app.add_post_transform(LinkUnpublishedCanvasFiles)
