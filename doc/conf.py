@@ -46,7 +46,7 @@ myst_linkify_fuzzy_links = False
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 templates_path = ["_templates"]
 # Archived use cases are kept in oda-canvas for history, but not published.
-exclude_patterns = ["_build", "_ext", "overlay", "canvas/usecase-library/archive", "Thumbs.db", ".DS_Store"]
+exclude_patterns = ["_build", "_ext", "_extra", "overlay", "canvas/usecase-library/archive", "Thumbs.db", ".DS_Store"]
 master_doc = "index"
 
 # -- Options for HTML output -------------------------------------------------
@@ -74,8 +74,10 @@ html_theme_options = {
 }
 pygments_style = "friendly"
 pygments_dark_style = "github-dark"
-# Google Search Console site verification file, served at the site root.
-html_extra_path = ["../google6235ca3ee03a50cf.html"]
+# Files served as they are, without Sphinx processing: the Google Search Console
+# site verification file at the site root, and everything in _extra (such as the
+# interactive diagrams in _extra/diagrams, served at /diagrams/).
+html_extra_path = ["../google6235ca3ee03a50cf.html", "_extra"]
 
 # -- Copy the documentation content in ---------------------------------------
 
