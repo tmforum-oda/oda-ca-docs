@@ -39,6 +39,9 @@ myst_enable_extensions = [
 ]
 # Give headings down to level 3 anchors, so links such as README.md#troubleshooting resolve.
 myst_heading_anchors = 3
+# Only link URLs that have a scheme. Fuzzy matching turned file names such as
+# AGENTS.md and annotation keys such as prometheus.io/scrape into bogus links.
+myst_linkify_fuzzy_links = False
 
 source_suffix = {".rst": "restructuredtext", ".md": "markdown"}
 templates_path = ["_templates"]
